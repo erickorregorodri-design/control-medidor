@@ -102,36 +102,32 @@
              @media (min-width: 769px) {
             body {
                 display: flex !important;
+                flex-direction: column !important; /* <--- AGREGA ESTA LÍNEA AQUÍ */
                 justify-content: center !important; /* Fuerza el centrado horizontal completo en PC */
                 align-items: center !important;    /* Centra la aplicación en vertical en el monitor */
                 padding: 32px !important;
-                width: 100vw !important;
+                width: 100% !important;
             }
 
             .container {
-                width: 1150px; /* Estira el contenedor en computadores */
-                max-width: 95vw;
-                margin: 0 auto; /* <-- AGREGA ESTA LÍNEA EXACTAMENTE AQUÍ (Centra todo en PC) */
-                display: grid;
-                grid-template-columns: 400px 1fr; /* Columna fija para el formulario y el resto para la tabla */
-                gap: 24px;
-                align-items: start;
+                width: 100% !important;
+                max-width: 650px !important; /* Mantiene un ancho cómodo y centrado para PC */
+                margin: 0 auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 10px;
             }
 
-            /* Movemos el Historial de Consumos al panel derecho en el computador */
-            hr { display: none; } /* Oculta la línea divisoria en PC */
-            
+            hr { display: block !important; } /* Muestra la línea divisoria si lo deseas */
+
             h2:nth-of-type(2) {
-                grid-column: 2;
-                grid-row: 1;
+                text-align: center;
+                margin-top: 25px;
                 margin-bottom: 12px;
-                text-align: center; /* Alinea el título del historial a la izquierda en PC */
             }
 
             .table-responsive {
-                grid-column: 2;
-                grid-row: 1;
-                margin-top: 50px; /* Baja la tabla para que calce al lado del formulario */
+                margin-top: 0;
             }
         }
     </style>
@@ -213,15 +209,15 @@
 
         <hr>
 
-        <h2>📊 Historial de Consumos</h2>
+        <h2>📊 📁 Historial de Consumos</h2>
         <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
-                        <th style="text-align: center;">Fecha</th>
-                        <th style="text-align: center;">Monto Total</th> <!-- NUEVA CABECERA -->
+                        <th style="text-align: center;">Fecha Lectura</th>
+                        <th style="text-align: center;">Monto Total Boleta</th> <!-- NUEVA CABECERA -->
                         <th style="text-align: center;">Lecturas (Erick/Esteban)</th>
-                        <th style="text-align: center;">Consumo Neto</th>
+                        <th style="text-align: center;">kWh Consumidos</th>
                         <th style="text-align: center;">Porcentaje</th>
                         <th style="text-align: center;">A Pagar</th>
                         <th style="text-align: center;">Acción</th>
@@ -238,12 +234,12 @@
                         </td>
                         <!-- 3.- LECTURAS -->    
                          <td style="text-align: center;">
-                            {{ reg.lectura_p1 | int }} / {{ reg.lectura_p2 | int }}
+                            {{ "{:,}".format(reg.lectura_p1 | int).replace(',', '.') }} / {{ "{:,}".format(reg.lectura_p2 | int).replace(',', '.') }}
                         </td>
                         <!-- 4.- CONSUMOS NETOS -->   
                         <td style="text-align: center;">
-                            <span class="badge">{{ reg.consumo_p1 }} kWh</span><br>
-                            <span class="badge" style="background-color: rgba(22, 163, 74, 0.1); color: var(--success);">{{ reg.consumo_p2 }} kWh</span>
+                            <span class="badge">{{ reg.consumo_p1 | int }} kWh</span><br>
+                            <span class="badge" style="background-color: rgba(22, 163, 74, 0.1); color: var(--success);">{{ reg.consumo_p2 | int }} kWh</span>
                         </td>
                         <!-- 5.- PORCENTAJES -->    
                         <td style="text-align: center;">
@@ -255,7 +251,7 @@
                         <strong>Erick:</strong> ${{ "{:,.0f}".format(reg.pago_p1).replace(',', '.') if reg.pago_p1 else '0' }}<br>
                         <strong>Esteban:</strong> ${{ "{:,.0f}".format(reg.pago_p2).replace(',', '.') if reg.pago_p2 else '0' }}
                         </td>    
-                        <!-- 7.- ACCIÓN (Aquí va el botón eliminar sin etiquetas td duplicadas) -->
+                        <!-- 7.- ACCIÓN -->
                         <td style="text-align: center;">
                             {% if role == 'admin' %}
                             <form action="/eliminar/{{ reg.id }}" method="POST" style="display: inline;" onsubmit="return confirm('¿Seguro que deseas eliminar este registro?');">
