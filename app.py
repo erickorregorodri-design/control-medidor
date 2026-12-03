@@ -16,7 +16,7 @@ else:
 app = Flask(__name__)
 
 # LLAVE SECRETA: Clave para encriptar las sesiones de usuario de forma segura
-app.secret_key = 'mi_llave_secreta_super_segura_medidores_2026'
+app.secret_key = os.environ.get("SECRET_KEY")
 
 # CONTROL DE TIEMPO: Cierre automático a los 1 minutos de inactividad
 from datetime import timedelta
