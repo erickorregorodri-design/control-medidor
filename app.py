@@ -105,11 +105,13 @@ def index():
         # ESCUDO DE PROTECCIÓN BACKEND: Si es un usuario visor, bloqueamos el intento de guardado
         if role != 'admin':
             return redirect(url_for('index'))
-            
-        lectura_actual_p1 = float(request.form.get('valor_p1'))
-        lectura_actual_p2 = float(request.form.get('valor_p2'))
-        monto = request.form.get('monto_boleta')
-        monto_total = float(monto) if monto else 0.0
+        try:
+            lectura_actual_p1 = float(request.form.get('valor_p1', '').strip())
+            lectura_actual_p2 = float(request.form.get('valor_p2', '').strip())
+            monto = request.form.get('monto_boleta', '').strip()
+            monto_total = float(monto) if monto else 0.0
+        except (ValueError, TypeError):
+            return "Las lecturas y el monto deben contener únicamente números.", 400
         
         fecha_str = request.form.get('fecha_lectura')
         fecha_objeto = datetime.strptime(fecha_str, '%Y-%m-%d').date() if fecha_str else datetime.utcnow().date()
