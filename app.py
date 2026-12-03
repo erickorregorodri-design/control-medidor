@@ -30,11 +30,15 @@ def controlar_tiempo_sesion():
 
 
 # Credenciales fijas de acceso para tu sistema
-USUARIO_ADMIN = "Erick"
-CLAVE_ADMIN = "medidor2026"
 
-USUARIO_LECTOR = "Karina"
-CLAVE_LECTOR = "vermedidor2026"
+USUARIO_ADMIN = os.environ.get("USUARIO_ADMIN")
+
+CLAVE_ADMIN = os.environ.get("CLAVE_ADMIN")
+
+USUARIO_LECTOR = os.environ.get("USUARIO_LECTOR")
+
+CLAVE_LECTOR = os.environ.get("CLAVE_LECTOR")
+
 
 # BASE DE DATOS LOCAL PERMANENTE E INFALIBLE BLINDADA
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DATABASE_PATH}'
