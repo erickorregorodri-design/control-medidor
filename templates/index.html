@@ -86,6 +86,12 @@
         hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
         .btn-group { display: flex; flex-direction: column; gap: 14px; width: 100%; }
         button { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:disabled {
+        background-color: #64748b !important;
+        cursor: not-allowed !important;
+        opacity: 0.6;
+        }
+        
         .btn-calc { background-color: var(--primary); color: white; }
         .btn-save { background-color: var(--success); color: white; }
         .btn-delete { background-color: transparent; color: var(--danger); padding: 6px 10px; font-size: 12px; border: 1px solid var(--danger); border-radius: 4px; cursor: pointer; width: 100%; }
@@ -154,7 +160,7 @@
             </div>
 
         
-        <h2>⚡ Registro de Medidor</h2>
+        <h2>⚡ Registro consumo Enel</h2>
 
         {% if error_validacion %}
         <div class="alert-danger">
@@ -170,11 +176,13 @@
             </div>
             <div class="form-group">
                 <label>Lectura Erick (kWh)</label>
+                <small style="color: var(--text-label);">Última lectura registrada: {{ "{:,.0f}".format(ultimo.lectura_p1).replace(',', '.') if ultimo else 0 }} kWh</small>
                 <input type="number" step="any" name="valor_p1" id="lectura_p1" required {% if role != 'admin' %}disabled{% endif %}>
             </div>
 
             <div class="form-group">
                 <label>Lectura Esteban (kWh)</label>
+                <small style="color: var(--text-label);">Última lectura registrada: {{ "{:,.0f}".format(ultimo.lectura_p2).replace(',', '.') if ultimo else 0 }} kWh</small> 
                 <input type="number" step="any" name="valor_p2" id="lectura_p2" required {% if role != 'admin' %}disabled{% endif %}>
             </div>
 
@@ -182,7 +190,7 @@
                 <label>Monto Total de la Boleta ($)</label>
                 <input type="text" name="monto_boleta" id="monto_boleta" required placeholder="0" {% if role != 'admin' %}disabled{% endif %}>
             </div>
-            <div id="alerta-calculo" class="alert-danger" style="display:none;"></div>
+            <div id="alerta-calculo" class="alert-danger" style="display: none;"></div>
             <div id="preview-box" class="preview-box">
                 <h3 style="margin-bottom: 12px; font-size: 16px; color: var(--text-title);">🔍 Previsualización Neto Real</h3>
                 <div class="preview-grid">
@@ -194,11 +202,10 @@
                     <div><strong>A Pagar Esteban:</strong> $ <span id="p_m2">0</span></div>
                 </div>
             </div>
-
             <div class="btn-group">
             {% if role == 'admin' %}
             <button type="button" class="btn-calc" onclick="calcularConsumos()">Calcular Consumos</button>
-            <button type="submit" class="btn-save">Guardar Registro</button>
+            <button type="submit" class="btn-save" id="btn-guardar" disabled>Guardar Registro</button>
             {% else %}
             <button type="button" class="btn-calc" style="background-color: var(--border); color: var(--text-label); cursor: not-allowed;" disabled>👀 Modo Lectura Activo</button>
             <button type="button" class="btn-save" style="background-color: var(--border); color: var(--text-label);" disabled>👀 Modo Lectura Activo</button>
@@ -316,16 +323,20 @@
         const lecturaAnteriorEr = parseFloat("{{ ultimo.lectura_p1 if ultimo else 0 }}") || 0;
         const lecturaAnteriorEs = parseFloat("{{ ultimo.lectura_p2 if ultimo else 0 }}") || 0;
         const alerta = document.getElementById('alerta-calculo');
+        const btnGuardar = document.getElementById('btn-guardar');
         alerta.style.display = 'none';
         alerta.innerHTML = '';
+        btnGuardar.disabled = true;
         if (lecturaActualEr < lecturaAnteriorEr) {
             alerta.style.display = 'block';
+            btnGuardar.disabled = true;
             document.getElementById('preview-box').style.display = 'none';
             alerta.innerHTML = "⚠️ La lectura de Erick (" + lecturaActualEr + ") no puede ser menor que la última registrada (" + lecturaAnteriorEr + ").";
             return;a
         }
         if (lecturaActualEs < lecturaAnteriorEs) {
             alerta.style.display = 'block';
+            btnGuardar.disabled = true;
             document.getElementById('preview-box').style.display = 'none';
             alerta.innerHTML = "⚠️ La lectura de Esteban (" + lecturaActualEs + ") no puede ser menor que la última registrada (" + lecturaAnteriorEs + ").";
             return;
@@ -360,6 +371,7 @@
 
         // Mostrar el cuadro de resumen visual
         document.getElementById('preview-box').style.display = 'block';
+        btnGuardar.disabled = false;
     }
 
     // ==========================================================================
