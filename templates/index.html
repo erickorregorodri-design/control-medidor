@@ -172,7 +172,7 @@
             <input type="hidden" id="ult_lectura_p2" value="{{ ultimo.lectura_p2 if ultimo else 0.0 }}">
             <div class="form-group">
                 <label>Fecha de la Lectura</label>
-                <input type="date" name="fecha_lectura" value="{{ fecha_hoy if fecha_hoy else '' }}" required {% if role != 'admin' %}disabled{% endif %}>
+                <input type="date" name="fecha_lectura" id="fecha_lectura" value="{{ fecha_hoy if fecha_hoy else '' }}" required {% if role != 'admin' %}disabled{% endif %}>
             </div>
             <div class="form-group">
                 <label>Lectura Erick (kWh)</label>
@@ -214,6 +214,26 @@
 
         </form>
 
+        <div class="card" style="padding:16px; margin-top:16px;">
+            <h3 style="margin-bottom:12px;">📊 Último Período Registrado</h3>
+            {% if ultimo %}
+            <div style="text-align:center; padding:12px; margin-bottom:16px; background: rgba(37,99,235,0.12); border-radius:10px;">
+                <div style="font-size:14px; color: var(--text-label);">💰 Última Boleta</div>
+                <div style="font-size:28px; font-weight:bold; color: var(--text-title);">
+                    ${{ "{:,.0f}".format(ultimo.monto_boleta).replace(',', '.') if ultimo.monto_boleta else '0' }}
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <p><strong>💡 Consumo Erick:</strong> {{ ultimo.consumo_p1|int }} kWh</p>
+            <p><strong>💡 Consumo Esteban:</strong> {{ ultimo.consumo_p2|int }} kWh</p>
+            <p><strong>👤 Pago Erick:</strong> ${{ "{:,.0f}".format(ultimo.pago_p1).replace(',', '.') if ultimo.pago_p1 else '0' }}</p>
+            <p><strong>👤 Pago Esteban:</strong> ${{ "{:,.0f}".format(ultimo.pago_p2).replace(',', '.') if ultimo.pago_p2 else '0' }}</p>
+            </div>
+                {% else %}
+                <p>No existen registros aún.</p>
+                {% endif %}
+            </div>
+        </div>
         <hr>
 
         <h2>📊 📁 Historial de Consumos</h2>
@@ -406,6 +426,16 @@
     }
 
     // Escuchadores de eventos para detectar actividad (Compatibles con iPhone)
+    function invalidarCalculo() {
+        const btnGuardar = document.getElementById('btn-guardar');
+        const previewBox = document.getElementById('preview-box');
+        if (btnGuardar) btnGuardar.disabled = true;
+        if (previewBox) previewBox.style.display = 'none';
+        }
+        document.getElementById('lectura_p1').addEventListener('input', invalidarCalculo);
+        document.getElementById('lectura_p2').addEventListener('input', invalidarCalculo);
+        document.getElementById('monto_boleta').addEventListener('input', invalidarCalculo);
+        document.getElementById('fecha_lectura').addEventListener('change', invalidarCalculo);
     window.onload = resetTimer;
     document.onmousemove = resetTimer;
     document.onkeypress = resetTimer;
