@@ -1,6 +1,9 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 
 # CONFIGURACIÓN DE CARPETA SEGURA PARA EL DISCO DURO (VOLUMEN)
@@ -49,6 +52,16 @@ db = SQLAlchemy()
 db.init_app(app)
 
 # Modelo de Tabla SQL
+
+class Usuario(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=True)
+    rol = db.Column(db.String(20), nullable=False, default='lector')
+    activo = db.Column(db.Boolean, default=True)
+    fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow)
+
 class RegistroMedidor(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     fecha = db.Column(db.Date, default=datetime.utcnow)
@@ -88,6 +101,57 @@ def logout():
     session.pop('logeado', None)
     session.pop('role', None)
     return redirect(url_for('login'))
+
+#RUT: PÁGINA DE USUARIOS (ADMINISTRADOR)
+@app.route('/usuarios', methods=['GET', 'POST'])
+def usuarios():
+    if not session.get('logeado'):
+        return redirect(url_for('login'))
+    if session.get('role') != 'admin':
+        return redirect(url_for('index'))
+    if request.method == 'POST':
+        username = request.form.get('username')
+        email = request.form.get('email')
+        password = request.form.get('password')
+        rol = request.form.get('rol')
+        nuevo_usuario = Usuario(
+            username=username,
+            email=email,
+            password_hash=generate_password_hash(password),
+            rol=rol,
+            activo=True
+        )
+        db.session.add(nuevo_usuario)
+        db.session.commit()
+        return redirect(url_for('usuarios'))
+    usuarios = Usuario.query.all()
+    return render_template('usuarios.html', usuarios=usuarios)
+
+@app.route('/toggle-usuario/<int:id>', methods=['POST'])
+def toggle_usuario(id):
+    if not session.get('logeado'):
+        return redirect(url_for('login'))
+    if session.get('role') != 'admin':
+        return redirect(url_for('index'))
+    usuario = Usuario.query.get_or_404(id)
+    usuario.activo = not usuario.activo
+    db.session.commit()
+    return redirect(url_for('usuarios'))
+
+@app.route('/cambiar-password/<int:id>', methods=['GET', 'POST'])
+def cambiar_password(id):
+    if not session.get('logeado'):
+        return redirect(url_for('login'))
+    if session.get('role') != 'admin':
+        return redirect(url_for('index'))
+    usuario = Usuario.query.get_or_404(id)
+    if request.method == 'POST':
+        nueva_password = request.form.get('password')
+        usuario.password_hash = generate_password_hash(nueva_password)
+        db.session.commit()
+        return redirect(url_for('usuarios'))
+    return render_template('cambiar_password.html', usuario=usuario)
+
 
 # RUTA: PÁGINA PRINCIPAL PROTEGIDA
 @app.route('/', methods=['GET', 'POST'])
