@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Gestión de Usuarios</title>
+</head>
+<body>
+
+<a href="/">🏠 Volver al Inicio</a>
+
+<h2>👥 Gestión de Usuarios</h2>
+<p>Total usuarios: {{ usuarios|length }}</p>
+<hr>
+<h3>➕ Crear Usuario</h3>
+<form method="POST">
+<p>Usuario</p>
+<input type="text" name="username" required>
+<p>Correo</p>
+<input type="email" name="email">
+<p>Contraseña</p>
+<input type="password" name="password" required>
+<p>Rol</p>
+<select name="rol">
+<option value="lector">Lector</option>
+<option value="admin">Administrador</option>
+</select>
+<br><br>
+<button type="submit">Crear Usuario</button>
+</form>
+<hr>
+<hr>
+
+<h3>👥 Usuarios Registrados</h3>
+
+<table border="1">
+
+<tr>
+<th>Usuario</th>
+<th>Correo</th>
+<th>Rol</th>
+<th>Estado</th>
+<th>Acción</th>
+</tr>
+
+
+
+<tr>
+
+{% for usuario in usuarios %}
+
+<td>{{ usuario.username }}</td>
+
+<td>{{ usuario.email }}</td>
+
+<td>{{ usuario.rol }}</td>
+
+<td>{{ 'Activo' if usuario.activo else 'Inactivo' }}</td>
+
+<td>
+
+<form action="/toggle-usuario/{{ usuario.id }}" method="POST">
+
+<button type="submit">
+
+{{ 'Desactivar' if usuario.activo else 'Activar' }}
+
+</button>
+
+</form>
+
+<form action="/cambiar-password/{{ usuario.id }}" method="GET">
+
+<button type="submit">
+
+🔑 Cambiar Clave
+
+</button>
+
+</form>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>
+
+
+
+
+

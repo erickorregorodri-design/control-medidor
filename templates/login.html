@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- MEJORA: Se permite el zoom del usuario por accesibilidad -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🔒 Acceso Privado</title>
     <style>
         /* ☀️ CONFIGURACIÓN POR DEFECTO (MODO CLARO) */
@@ -16,13 +17,14 @@
             --text-input: #0f172a;
             --btn-color: #0b4bc4;
             --btn-hover: #1d4ed8;
+            --focus-ring: rgba(29, 78, 216, 0.25);
             --border-card: #cbd5e1;
             --error-bg: #fee2e2;
             --error-text: #991b1b;
-            color-scheme: light; /* Agregado */
+            color-scheme: light;
         }
 
-        /* 🌙 TRADUCCIÓN AUTOMÁTICA SI EL TELÉFONO ESTÁ EN MODO OSCURO */
+        /* 🌙 MODO OSCURO AUTOMÁTICO */
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-body: #121212;
@@ -34,10 +36,11 @@
                 --text-input: #ffffff;
                 --btn-color: #0b4bc4;
                 --btn-hover: #1d4ed8;
+                --focus-ring: rgba(59, 130, 246, 0.35);
                 --border-card: #2d2d2d;
                 --error-bg: #7f1d1d;
                 --error-text: #fca5a5;
-                color-scheme: dark; /* Agregado */
+                color-scheme: dark;
             }
         }
 
@@ -49,8 +52,9 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            /* MEJORA: 100dvh evita problemas con la barra de navegación móvil y se quitó 100vw */
             min-height: 100vh;
-            width: 100vw; /* Asegura el ancho completo en escritorio */
+            min-height: 100dvh;
             padding: 16px;
             transition: background-color 0.2s, color 0.2s;
         }
@@ -66,16 +70,27 @@
             border: 1px solid var(--border-card);
             transition: background-color 0.2s, border-color 0.2s;
         }
+
+        /* MEJORA: Estilos limpios separados del HTML */
+        .card-header {
+            margin-bottom: 28px;
+        }
         
-        h2 { 
+        .card-header h1 { 
             color: var(--text-main);
-            margin-bottom: 28px; 
+            margin-bottom: 6px; 
             font-size: 24px; 
             display: flex; 
             align-items: center; 
             justify-content: center; 
-            gap: 10px;
+            gap: 8px;
             font-weight: 600;
+        }
+
+        .subtitle {
+            color: var(--text-label);
+            font-size: 14px;
+            font-weight: 500;
         }
         
         .form-group { 
@@ -83,7 +98,6 @@
             text-align: left; 
         }
 
-        /* 🟢 NUEVO: Contenedor relativo para posicionar el botón dentro del input */
         .password-wrapper {
             position: relative;
             display: flex;
@@ -106,11 +120,9 @@
             border-radius: 8px;
             font-size: 16px;
             color: var(--text-input);
-            box-sizing: border-box;
-            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
         }
 
-        /* 🟢 NUEVO: Margen derecho al input para que el texto largo no choque con el ojo */
         .password-wrapper input {
             padding-right: 46px;
         }
@@ -119,22 +131,22 @@
             color: #94a3b8;
         }
         
+        /* MEJORA: Anillo de enfoque visible para accesibilidad */
         input:focus { 
             outline: none;
-            border-color: var(--btn-hover); 
+            border-color: var(--btn-hover);
+            box-shadow: 0 0 0 3px var(--focus-ring);
         }
 
-        /* 🟢 NUEVO: Estilos estéticos del botón del ojo */
         .toggle-password-btn {
             position: absolute;
             right: 12px;
             background: none;
             border: none;
+            border-radius: 4px;
             cursor: pointer;
             font-size: 18px;
             padding: 4px;
-            margin: 0;
-            width: auto;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -144,8 +156,13 @@
         }
 
         .toggle-password-btn:hover {
-            background: none;
             opacity: 1;
+        }
+
+        .toggle-password-btn:focus-visible,
+        button[type="submit"]:focus-visible {
+            outline: 2px solid var(--btn-hover);
+            outline-offset: 2px;
         }
         
         button[type="submit"] {
@@ -178,62 +195,60 @@
         }
 
         /* ==========================================================================
-           CENTRADO ABSOLUTO PARA COMPUTADOR (ESCRITORIO)
+           MEJORA MOBILE FIRST: Solo ampliamos la tarjeta en pantallas más grandes
            ========================================================================== */
-        @media (min-width: 769px) {
-            body {
-                display: flex !important;
-                justify-content: center !important;
-                align-items: center !important;
-                min-height: 100vh !important;
-                width: 100% !important;
-            }
+        @media (min-width: 768px) {
             .login-card {
-                margin: auto !important;
+                max-width: 400px;
+                padding: 40px 32px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="login-card">
-        <div style="margin-bottom: 28px;">
-            <h2 style="margin-bottom: 4px; font-size: 24px; display: flex; align-items: center; justify-content: center; gap: 8px;">⚡ Control de Medidor</h2>
-            <span style="color: var(--text-label); font-size: 14px; font-weight: 500; display: block;">🔒 Acceso Privado</span>
-        </div>
+    <!-- MEJORA: Uso de etiqueta semántica <main> -->
+    <main class="login-card">
+        <header class="card-header">
+            <h1><span aria-hidden="true">⚡</span> Control de Medidor</h1>
+            <p class="subtitle"><span aria-hidden="true">🔒</span> Acceso Privado</p>
+        </header>
         
         {% if error %}
-            <div class="error">{{ error }}</div>
+            <div class="error" role="alert">{{ error }}</div>
         {% endif %}
         
         <form action="/login" method="POST">
             <div class="form-group">
                 <label for="username">Usuario</label>
-                <input type="text" id="username" name="username" placeholder="Ej: admin" required>
+                <!-- MEJORA: Atributo autocomplete para móviles -->
+                <input type="text" id="username" name="username" autocomplete="username" placeholder="Ej: admin" required>
             </div>
             <div class="form-group">
                 <label for="password">Contraseña</label>
-                <!-- 🟢 MODIFICADO: Añadido el contenedor y el botón del ojo -->
                 <div class="password-wrapper">
-                    <input type="password" id="password" name="password" placeholder="••••••••" required>
-                    <button type="button" id="togglePassword" class="toggle-password-btn" aria-label="Mostrar contraseña">👁️</button>
+                    <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
+                    <button type="button" id="togglePassword" class="toggle-password-btn" aria-label="Mostrar contraseña">
+                        <span id="eyeIcon" aria-hidden="true">👁️</span>
+                    </button>
                 </div>
             </div>
             <button type="submit">Ingresar al Sistema</button>
-        </form>
-    </div>
+</form>
 
-    <!-- 🟢 NUEVO: JavaScript para manejar el cambio visual de la clave -->
+    </main>
+
     <script>
         const togglePassword = document.querySelector('#togglePassword');
         const passwordInput = document.querySelector('#password');
+        const eyeIcon = document.querySelector('#eyeIcon');
 
         togglePassword.addEventListener('click', function () {
-            // Revisa el estado actual y lo cambia al contrario
             const isPassword = passwordInput.getAttribute('type') === 'password';
             passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
             
-            // Cambia el emoji visual del botón
-            this.textContent = isPassword ? '🙈' : '👁️';
+            // MEJORA: Actualiza tanto el ícono visual como la descripción accesible
+            eyeIcon.textContent = isPassword ? '🙈' : '👁️';
+            this.setAttribute('aria-label', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
         });
     </script>
 </body>

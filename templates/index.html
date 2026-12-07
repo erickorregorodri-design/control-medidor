@@ -155,7 +155,9 @@
                     <span class="badge" style="margin: 0; background-color: rgba(22, 163, 74, 0.1); color: var(--success);">{{ usuario_actual }}</span>
                 {% endif %}
             </div>
-
+            {% if role == 'admin' %}
+            <a href="/usuarios" class="logout-link" style="white-space: nowrap;">👥 Usuarios</a>
+            {% endif %}
             <a href="/logout" class="logout-link" style="white-space: nowrap;">🔒 Salir</a>
             </div>
 
