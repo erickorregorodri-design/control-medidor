@@ -1,95 +1,239 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Gestión de Usuarios</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👥 Gestión de Usuarios</title>
+
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-label: #475569;
+            --bg-input: #ffffff;
+            --border-input: #cbd5e1;
+            --text-input: #0f172a;
+            --btn-color: #0b4bc4;
+            --btn-hover: #1d4ed8;
+            --border-card: #cbd5e1;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-body: #121212;
+                --bg-card: #1e1e1e;
+                --text-main: #ffffff;
+                --text-label: #aeaeae;
+                --bg-input: #2a2a2a;
+                --border-input: #3d3d3d;
+                --text-input: #ffffff;
+                --btn-color: #0b4bc4;
+                --btn-hover: #1d4ed8;
+                --border-card: #2d2d2d;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        h2, h3 {
+            color: var(--text-main);
+            margin-bottom: 16px;
+        }
+
+        p, label {
+            color: var(--text-label);
+            margin-bottom: 6px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-input);
+            background-color: var(--bg-input);
+            color: var(--text-input);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: var(--btn-color);
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        button:hover {
+            background-color: var(--btn-hover);
+        }
+
+        .top-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            text-decoration: none;
+            font-weight: bold;
+            color: var(--btn-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: rgba(37,99,235,0.12);
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid var(--border-input);
+            text-align: center;
+        }
+
+        .estado-activo {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .estado-inactivo {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .acciones form {
+            margin-bottom: 8px;
+        }
+    </style>
 </head>
+
 <body>
 
-<a href="/">🏠 Volver al Inicio</a>
+<div class="container">
 
-<h2>👥 Gestión de Usuarios</h2>
-<p>Total usuarios: {{ usuarios|length }}</p>
-<hr>
-<h3>➕ Crear Usuario</h3>
-<form method="POST">
-<p>Usuario</p>
-<input type="text" name="username" required>
-<p>Correo</p>
-<input type="email" name="email">
-<p>Contraseña</p>
-<input type="password" name="password" required>
-<p>Rol</p>
-<select name="rol">
-<option value="lector">Lector</option>
-<option value="admin">Administrador</option>
-</select>
-<br><br>
-<button type="submit">Crear Usuario</button>
-</form>
-<hr>
-<hr>
+    <a href="/" class="top-link">🏠 Volver al Inicio</a>
 
-<h3>👥 Usuarios Registrados</h3>
+    <div class="card">
 
-<table border="1">
+        <h2>👥 Gestión de Usuarios</h2>
 
-<tr>
-<th>Usuario</th>
-<th>Correo</th>
-<th>Rol</th>
-<th>Estado</th>
-<th>Acción</th>
-</tr>
+        <p>Total usuarios: {{ usuarios|length }}</p>
 
+        <h3>➕ Crear Usuario</h3>
 
+        <form method="POST">
 
-<tr>
+            <label>Usuario</label>
+            <input type="text" name="username" required>
 
-{% for usuario in usuarios %}
+            <label>Correo</label>
+            <input type="email" name="email">
 
-<td>{{ usuario.username }}</td>
+            <label>Contraseña</label>
+            <input type="password" name="password" required>
 
-<td>{{ usuario.email }}</td>
+            <label>Rol</label>
+            <select name="rol">
+                <option value="lector">Lector</option>
+                <option value="admin">Administrador</option>
+            </select>
 
-<td>{{ usuario.rol }}</td>
+            <button type="submit">
+                Crear Usuario
+            </button>
 
-<td>{{ 'Activo' if usuario.activo else 'Inactivo' }}</td>
+        </form>
 
-<td>
+    </div>
 
-<form action="/toggle-usuario/{{ usuario.id }}" method="POST">
+    <div class="card">
 
-<button type="submit">
+        <h3>👥 Usuarios Registrados</h3>
 
-{{ 'Desactivar' if usuario.activo else 'Activar' }}
+        <table>
 
-</button>
+            <tr>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
 
-</form>
+            {% for usuario in usuarios %}
 
-<form action="/cambiar-password/{{ usuario.id }}" method="GET">
+            <tr>
 
-<button type="submit">
+                <td>{{ usuario.username }}</td>
 
-🔑 Cambiar Clave
+                <td>{{ usuario.email }}</td>
 
-</button>
+                <td>{{ usuario.rol }}</td>
 
-</form>
+                <td>
+                    {% if usuario.activo %}
+                        <span class="estado-activo">🟢 Activo</span>
+                    {% else %}
+                        <span class="estado-inactivo">🔴 Inactivo</span>
+                    {% endif %}
+                </td>
 
-</td>
+                <td class="acciones">
 
-</tr>
+                    <form action="/toggle-usuario/{{ usuario.id }}" method="POST">
+                        <button type="submit">
+                            {{ 'Desactivar' if usuario.activo else 'Activar' }}
+                        </button>
+                    </form>
 
-{% endfor %}
+                    <form action="/cambiar-password/{{ usuario.id }}" method="GET">
+                        <button type="submit">
+                            🔑 Cambiar Clave
+                        </button>
+                    </form>
 
-</table>
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
 
 </body>
 </html>
-
-
-
-
-
