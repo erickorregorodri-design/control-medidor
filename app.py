@@ -1,4 +1,6 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -80,6 +82,16 @@ def login():
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
+        usuario = Usuario.query.filter_by(username=username).first()
+        if usuario:
+            if not usuario.activo:
+                error = 'Este usuario está desactivado.'
+                return render_template('login.html', error=error)
+            
+            if check_password_hash(usuario.password_hash, password):
+                session['logeado'] = True
+                session['role'] = 'admin' if usuario.rol == 'admin' else 'viewer'
+                return redirect(url_for('index'))
         
         if username == USUARIO_ADMIN and password == CLAVE_ADMIN:
             session['logeado'] = True
