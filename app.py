@@ -162,6 +162,34 @@ def cambiar_password(id):
         return redirect(url_for('usuarios'))
     return render_template('cambiar_password.html', usuario=usuario)
 
+@app.route('/editar-usuario/<int:id>', methods=['GET', 'POST'])
+def editar_usuario(id):
+
+    if not session.get('logeado'):
+        return redirect(url_for('login'))
+
+    if session.get('role') != 'admin':
+        return redirect(url_for('index'))
+
+    usuario = Usuario.query.get_or_404(id)
+
+    if request.method == 'POST':
+
+        usuario.username = request.form.get('username')
+
+        usuario.email = request.form.get('email')
+
+        usuario.rol = request.form.get('rol')
+
+        db.session.commit()
+
+        return redirect(url_for('usuarios'))
+
+    return render_template(
+        'editar_usuario.html',
+        usuario=usuario
+    )
+
 
 # RUTA: PÁGINA PRINCIPAL PROTEGIDA
 @app.route('/', methods=['GET', 'POST'])
