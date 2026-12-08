@@ -109,6 +109,7 @@ def login():
 def logout():
     session.pop('logeado', None)
     session.pop('role', None)
+    session.pop('username', None)
     return redirect(url_for('login'))
 
 #RUT: PÁGINA DE USUARIOS (ADMINISTRADOR)
