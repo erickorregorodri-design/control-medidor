@@ -88,6 +88,7 @@ def login():
             
             if check_password_hash(usuario.password_hash, password):
                 session['logeado'] = True
+                session['username'] = usuario.username
                 session['role'] = 'admin' if usuario.rol == 'admin' else 'viewer'
                 return redirect(url_for('index'))
         
