@@ -142,23 +142,22 @@
 <div class="container">
     <div class="card">
          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
-            <div style="font-size: 13px; font-weight: bold; color: var(--text-label); white-space: nowrap;">
+            <div style="font-size: 13px; font-weight: bold; color: var(--text-label); white-space: nowrap; background-color: rgba(37,99,235,0.12); padding: 8px 12px; border-radius: 10px;">
                 ⏱️ <span id="timer">01:00</span>
             </div>
             
                         <!-- Indicador 100% automático enlazado a Python -->
             <div style="font-size: 13px; font-weight: bold;">
-                👤 
                 {% if role == 'admin' %}
-                    <span class="badge" style="margin: 0; background-color: var(--bg-badge); color: var(--text-badge);">{{ usuario_actual }}</span>
+                    <span class="badge" style="margin: 0; background-color: var(--bg-badge); color: var(--text-badge);">👋 Bienvenido, {{ usuario_actual }}</span>
                 {% else %}
-                    <span class="badge" style="margin: 0; background-color: rgba(22, 163, 74, 0.1); color: var(--success);">{{ usuario_actual }}</span>
+                    <span class="badge" style="margin: 0; background-color: rgba(22, 163, 74, 0.1); color: var(--success);">👋 Bienvenido, {{ usuario_actual }}</span>
                 {% endif %}
             </div>
             {% if role == 'admin' %}
-            <a href="/usuarios" class="logout-link" style="white-space: nowrap;">👥 Usuarios</a>
+            <a href="/usuarios" class="logout-link" style="white-space: nowrap; background-color: rgba(37,99,235,0.12); padding: 8px 12px; border-radius: 10px;">👥 Usuarios</a>
             {% endif %}
-            <a href="/logout" class="logout-link" style="white-space: nowrap;">🔒 Salir</a>
+            <a href="/logout" class="logout-link" style="white-space: nowrap; background-color: rgba(220,38,38,0.15); padding: 8px 12px; border-radius: 10px;">🔒 Salir</a>
             </div>
 
         
