@@ -240,7 +240,7 @@ def index():
     # RESPUESTA GENERAL OBLIGATORIA (Fuera del POST)
     historial = RegistroMedidor.query.order_by(RegistroMedidor.fecha.desc()).all()
     fecha_hoy = datetime.now().strftime('%Y-%m-%d')
-    usuario_actual = USUARIO_ADMIN if role == 'admin' else USUARIO_LECTOR
+    usuario_actual = session.get('username', 'Usuario')
 
     return render_template('index.html', historial=historial, ultimo=ultimo_registro, error_validacion=error_validacion, role=role, fecha_hoy=fecha_hoy, usuario_actual=usuario_actual)
 
