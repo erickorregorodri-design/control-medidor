@@ -161,7 +161,10 @@
                         <!-- 7.- ACCIÓN -->
                         <td style="text-align: center;">
                             {% if role == 'admin' %}
-                            <form action="/eliminar/{{ reg.id }}" method="POST" style="display: inline;" onsubmit="return confirm('¿Seguro que deseas eliminar este registro?');">
+                            <form action="/eliminar/{{ reg.id }}"
+                                method="POST"
+                                style="display: inline;"
+                                class="form-eliminar">
                                 <button type="submit" class="btn-delete">Eliminar</button>
                             </form>
                             {% else %}
@@ -341,5 +344,122 @@ function logout() {
     document.onkeypress = resetTimer;
     document.addEventListener('touchstart', resetTimer, { passive: true });
 </script>
+
+{% include 'notificaciones.html' %}
+
+<div id="modalEliminar"
+     class="modal-eliminar"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="tituloEliminar">
+
+    <div class="modal-contenido">
+
+        <h3 id="tituloEliminar">🗑️ ¿Eliminar registro?</h3>
+
+        <p>
+            ¿Estás seguro de que deseas eliminar este registro?
+            <br>
+            Esta acción no se puede deshacer.
+        </p>
+
+        <div class="modal-botones">
+
+            <button type="button"
+                    class="btn-cancelar"
+                    id="cancelarEliminar">
+                Cancelar
+            </button>
+
+            <button type="button"
+                    class="btn-confirmar-eliminar"
+                    id="confirmarEliminar">
+                Sí, eliminar
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const modal = document.getElementById('modalEliminar');
+    const cancelar = document.getElementById('cancelarEliminar');
+    const confirmar = document.getElementById('confirmarEliminar');
+
+    let formularioSeleccionado = null;
+    let botonAnterior = null;
+
+    document.querySelectorAll('.form-eliminar').forEach(function(formulario) {
+
+        formulario.addEventListener('submit', function(evento) {
+
+            evento.preventDefault();
+
+            formularioSeleccionado = formulario;
+            botonAnterior = document.activeElement;
+
+            modal.classList.add('activo');
+            cancelar.focus();
+        });
+
+    });
+
+    function cerrarModal() {
+        modal.classList.remove('activo');
+        formularioSeleccionado = null;
+
+        if (botonAnterior) {
+            botonAnterior.focus();
+        }
+    }
+
+    cancelar.addEventListener('click', cerrarModal);
+
+    confirmar.addEventListener('click', function() {
+
+        if (formularioSeleccionado) {
+            confirmar.disabled = true;
+            formularioSeleccionado.submit();
+        }
+
+    });
+
+    modal.addEventListener('click', function(evento) {
+
+        if (evento.target === modal) {
+            cerrarModal();
+        }
+
+    });
+
+    document.addEventListener('keydown', function(evento) {
+
+        if (!modal.classList.contains('activo')) return;
+
+        if (evento.key === 'Escape') {
+            cerrarModal();
+        }
+
+        if (evento.key === 'Tab') {
+            const primero = cancelar;
+            const ultimo = confirmar;
+
+            if (evento.shiftKey && document.activeElement === primero) {
+                evento.preventDefault();
+                ultimo.focus();
+            } else if (!evento.shiftKey && document.activeElement === ultimo) {
+                evento.preventDefault();
+                primero.focus();
+            }
+        }
+
+    });
+
+});
+</script>
+
 </body>
 </html>

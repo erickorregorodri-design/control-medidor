@@ -1,0 +1,103 @@
+<style>
+/* NOTIFICACIONES FLOTANTES */
+
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: min(350px, calc(100vw - 40px));
+}
+
+.toast {
+    padding: 15px 20px;
+    border-radius: 12px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #ffffff;
+    background: #1e293b;
+
+    border: 1px solid #475569;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+
+    animation: toastEntrada 0.3s ease;
+}
+
+.toast.success {
+    border-left: 5px solid #22c55e;
+}
+
+.toast.error {
+    border-left: 5px solid #ef4444;
+}
+
+.toast.warning {
+    border-left: 5px solid #f59e0b;
+}
+
+@keyframes toastEntrada {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.toast.saliendo {
+    opacity: 0;
+    transform: translateX(30px);
+    transition: all 0.3s ease;
+}
+</style>
+
+<div class="toast-container" aria-live="polite">
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+        {% if mensajes %}
+
+            {% for categoria, mensaje in mensajes %}
+
+                <div class="toast {{ categoria | e }}" role="status">
+                    {% if categoria == 'success' %}✅{% endif %}
+                    {% if categoria == 'error' %}❌{% endif %}
+                    {% if categoria == 'warning' %}⚠️{% endif %}
+
+                    {{ mensaje }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+</div>
+
+<script>
+document.querySelectorAll('.toast').forEach(function(toast) {
+
+    setTimeout(function() {
+
+        toast.classList.add('saliendo');
+
+        setTimeout(function() {
+            toast.remove();
+        }, 300);
+
+    }, 4000);
+
+});
+</script>
