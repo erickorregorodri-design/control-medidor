@@ -153,3 +153,84 @@ td {
 .acciones form {
     margin-bottom: 8px;
 }
+
+.volver-container {
+    text-align: center;
+    margin: 20px 0 25px;
+}
+
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 12px 20px;
+
+    background: rgba(37, 99, 235, 0.15);
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    border-radius: 12px;
+
+    color: #60a5fa;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+
+    transition: all 0.2s ease;
+}
+
+.btn-volver:hover {
+    background: rgba(37, 99, 235, 0.25);
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+}
+
+.btn-volver:active {
+    transform: translateY(0);
+}
+
+/* ==================================
+   BOTONES DE NAVEGACIÓN - VOLVER
+================================== */
+
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 11px 20px;
+    border-radius: 10px;
+
+    background-color: rgba(96, 165, 250, 0.12);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+
+    color: #60a5fa;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+.btn-volver:hover {
+    background-color: rgba(96, 165, 250, 0.22);
+    border-color: #60a5fa;
+    transform: translateY(-2px);
+}
+
+.btn-volver:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+/* CENTRAR BOTONES DE VOLVER */
+
+.contenedor-volver {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    margin-top: 25px;
+    margin-bottom: 5px;
+}

@@ -15,10 +15,12 @@
     <div class="card">
          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
             <div style="font-size: 13px; font-weight: bold; color: var(--text-label); white-space: nowrap; background-color: rgba(37,99,235,0.12); padding: 8px 12px; border-radius: 10px;">
-                ⏱️ <span id="timer">01:00</span>
+                ⏱️ <span id="timer">03:00</span>
             </div>
             {% if role == 'admin' %}
-            <a href="/usuarios" class="logout-link" style="white-space: nowrap; background-color: rgba(37,99,235,0.12); padding: 8px 12px; border-radius: 10px;">👥 Usuarios</a>
+            <a href="/usuarios" class="btn-usuarios">
+    👥 Gestionar usuarios
+</a>
             {% endif %}
             <a href="/logout" class="logout-link" style="white-space: nowrap; background-color: rgba(220,38,38,0.15); padding: 8px 12px; border-radius: 10px;">🔒 Salir</a>
             </div>
@@ -277,31 +279,51 @@
     // ==========================================================================
     let timeout;
     let countdownInterval;
-    const tiempoLimite = 60000; // 1 minuto
+
+    const tiempoLimite = 180000; // 3 minutos
 
     function resetTimer() {
-        clearTimeout(timeout);
-        clearInterval(countdownInterval);
-        
-        let timeLeft = 60;
-        const timerDisplay = document.getElementById('timer');
-        
-        countdownInterval = setInterval(() => {
-            timeLeft--;
-            if (timerDisplay) {
-                timerDisplay.textContent = `00:${timeLeft < 10 ? '0' : ''}${timeLeft}`;
-            }
-            if (timeLeft <= 0) {
-                clearInterval(countdownInterval);
-            }
-        }, 1000);
 
-        timeout = setTimeout(logout, tiempoLimite);
+    clearTimeout(timeout);
+    clearInterval(countdownInterval);
+
+    let timeLeft = tiempoLimite / 1000;
+
+    const timerDisplay = document.getElementById('timer');
+
+    function actualizarContador() {
+
+        const minutos = Math.floor(timeLeft / 60);
+        const segundos = timeLeft % 60;
+
+        if (timerDisplay) {
+            timerDisplay.textContent =
+                String(minutos).padStart(2, '0') + ':' +
+                String(segundos).padStart(2, '0');
+        }
     }
 
-    function logout() {
-        window.location.href = '/logout';
-    }
+    // Mostrar inmediatamente 03:00
+    actualizarContador();
+
+    countdownInterval = setInterval(() => {
+
+        timeLeft--;
+
+        actualizarContador();
+
+        if (timeLeft <= 0) {
+            clearInterval(countdownInterval);
+        }
+
+    }, 1000);
+
+    timeout = setTimeout(logout, tiempoLimite);
+}
+
+function logout() {
+    window.location.href = '/logout';
+}
 
     // Escuchadores de eventos para detectar actividad (Compatibles con iPhone)
     function invalidarCalculo() {

@@ -129,3 +129,37 @@
                 margin-top: 0;
             }
         }
+
+/* BOTÓN GESTIONAR USUARIOS */
+
+.btn-usuarios {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+    border-radius: 10px;
+
+    background-color: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+
+    color: #c4b5fd;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: all 0.2s ease;
+}
+
+.btn-usuarios:hover {
+    background-color: rgba(139, 92, 246, 0.25);
+    border-color: #a78bfa;
+    transform: translateY(-2px);
+}
+
+.btn-usuarios:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 3px;
+}
