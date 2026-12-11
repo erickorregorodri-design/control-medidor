@@ -1,0 +1,52 @@
+body {
+    display: block;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+    padding-top: 20px;
+}
+
+.card {
+    max-width: 100%;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background-color: rgba(37,99,235,0.12);
+}
+
+th,
+td {
+    padding: 10px;
+    border: 1px solid var(--border-input);
+    text-align: center;
+    color: var(--text-main);
+}
+
+.estado-activo {
+    color: var(--success);
+    font-weight: bold;
+}
+
+.estado-inactivo {
+    color: var(--danger);
+    font-weight: bold;
+}
+
+.acciones form {
+    margin-bottom: 8px;
+}
+
+.top-link {
+    display: inline-block;
+    margin-bottom: 16px;
+    text-decoration: none;
+    font-weight: bold;
+    color: var(--btn-color);
+}
