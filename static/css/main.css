@@ -16,8 +16,8 @@
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg-body: #121212;
-                --bg-card: #1e1e1e;
+                --bg-body: #0f172a;
+                --bg-card: #1e293b;
                 --text-main: #ffffff;
                 --text-label: #aeaeae;
                 --bg-input: #2a2a2a;
