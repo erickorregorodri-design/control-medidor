@@ -237,3 +237,48 @@
 .btn-cancelar:hover {
     background: #64748b;
 }
+
+/* ==================================
+   ENCABEZADO RESPONSIVE
+================================== */
+
+/* COMPUTADORES */
+.header-acciones {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+/* CELULARES */
+@media (max-width: 600px) {
+
+    .header-acciones {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+    }
+
+    /* Temporizador */
+    .header-acciones > div:first-child {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+    }
+
+    /* Botón Salir */
+    .header-acciones .logout-link {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+    }
+
+    /* Gestionar usuarios */
+    .header-acciones .btn-usuarios {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+    }
+}
