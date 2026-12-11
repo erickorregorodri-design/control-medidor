@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
@@ -25,7 +25,7 @@ from datetime import timedelta
 @app.before_request
 def controlar_tiempo_sesion():
     session.permanent = True
-    app.permanent_session_lifetime = timedelta(minutes=1) # Ajustado a 1 minutos estándar
+    app.permanent_session_lifetime = timedelta(minutes=3) # Ajustado a 3 minutos estándar
     if 'logeado' in session:
         session.modified = True
 
@@ -115,15 +115,20 @@ def logout():
 #RUT: PÁGINA DE USUARIOS (ADMINISTRADOR)
 @app.route('/usuarios', methods=['GET', 'POST'])
 def usuarios():
+
     if not session.get('logeado'):
         return redirect(url_for('login'))
+
     if session.get('role') != 'admin':
         return redirect(url_for('index'))
+
     if request.method == 'POST':
+
         username = request.form.get('username')
         email = request.form.get('email')
         password = request.form.get('password')
         rol = request.form.get('rol')
+
         nuevo_usuario = Usuario(
             username=username,
             email=email,
@@ -131,36 +136,81 @@ def usuarios():
             rol=rol,
             activo=True
         )
+
         db.session.add(nuevo_usuario)
         db.session.commit()
+
+        # Notificación de usuario creado
+        flash('Usuario creado correctamente.', 'success')
+
         return redirect(url_for('usuarios'))
+
     usuarios = Usuario.query.all()
-    return render_template('usuarios.html', usuarios=usuarios)
+
+    return render_template(
+        'usuarios.html',
+        usuarios=usuarios
+    )
 
 @app.route('/toggle-usuario/<int:id>', methods=['POST'])
 def toggle_usuario(id):
+
     if not session.get('logeado'):
         return redirect(url_for('login'))
+
     if session.get('role') != 'admin':
         return redirect(url_for('index'))
+
     usuario = Usuario.query.get_or_404(id)
+
+    # Cambiar estado del usuario
     usuario.activo = not usuario.activo
+
     db.session.commit()
+
+    # Mostrar notificación según el nuevo estado
+    if usuario.activo:
+        flash('Usuario activado correctamente.', 'success')
+    else:
+        flash('Usuario desactivado correctamente.', 'success')
+
     return redirect(url_for('usuarios'))
 
 @app.route('/cambiar-password/<int:id>', methods=['GET', 'POST'])
 def cambiar_password(id):
+
     if not session.get('logeado'):
         return redirect(url_for('login'))
+
     if session.get('role') != 'admin':
         return redirect(url_for('index'))
+
     usuario = Usuario.query.get_or_404(id)
+
     if request.method == 'POST':
-        nueva_password = request.form.get('password')
+
+        nueva_password = request.form.get('password', '')
+
+        if not nueva_password.strip():
+            flash('La contraseña no puede estar vacía.', 'error')
+            return redirect(url_for('cambiar_password', id=id))
+
         usuario.password_hash = generate_password_hash(nueva_password)
-        db.session.commit()
+
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            app.logger.exception('Error al actualizar contraseña')
+            flash('No se pudo actualizar la contraseña.', 'error')
+            return redirect(url_for('cambiar_password', id=id))
+
+        flash('Contraseña actualizada correctamente.', 'success')
+
         return redirect(url_for('usuarios'))
+
     return render_template('cambiar_password.html', usuario=usuario)
+
 
 @app.route('/editar-usuario/<int:id>', methods=['GET', 'POST'])
 def editar_usuario(id):
@@ -176,12 +226,13 @@ def editar_usuario(id):
     if request.method == 'POST':
 
         usuario.username = request.form.get('username')
-
         usuario.email = request.form.get('email')
-
         usuario.rol = request.form.get('rol')
 
         db.session.commit()
+
+        # Notificación de actualización exitosa
+        flash('Usuario actualizado correctamente.', 'success')
 
         return redirect(url_for('usuarios'))
 
@@ -264,6 +315,10 @@ def index():
         )
         db.session.add(nuevo_registro)
         db.session.commit()
+
+        # Notificación de registro guardado
+        flash('Registro de consumo guardado correctamente.', 'success')
+
         return redirect(url_for('index'))
     
     # RESPUESTA GENERAL OBLIGATORIA (Fuera del POST)
@@ -278,17 +333,23 @@ def index():
 # RUTA: ELIMINAR REGISTROS PROTEGIDA (BLINDADA AL 100% CONTRA ERRORES DE BASE DE DATOS VACÍA)
 @app.route('/eliminar/<int:id>', methods=['POST'])
 def eliminar(id):
+
     if not session.get('logeado'):
         return redirect(url_for('login'))
+
     if session.get('role') != 'admin':
         return redirect(url_for('index'))
-        
-    # 1. Borramos el registro solicitado de manera directa
+
+    # Buscar el registro que queremos eliminar
     registro = RegistroMedidor.query.get_or_404(id)
+
+    # Eliminar el registro
     db.session.delete(registro)
     db.session.commit()
-    
-    # 2. Forzamos un refresco absoluto volviendo a invocar la ruta raíz limpia
+
+    # Mostrar notificación flotante
+    flash('Registro eliminado correctamente.', 'success')
+
     return redirect(url_for('index'))
 
 
