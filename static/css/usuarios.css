@@ -199,3 +199,29 @@ td {
     font-size: 14px;
     font-weight: 600;
 }
+
+/* ==================================
+   TARJETA GESTIÓN DE USUARIOS
+================================== */
+
+.tarjeta-gestion {
+    background: #1e293b;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 20px;
+
+    padding: 28px;
+    margin-bottom: 25px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 600px) {
+
+    .tarjeta-gestion {
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+}
