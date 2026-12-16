@@ -225,3 +225,19 @@ td {
     }
 
 }
+
+/* CORRECCIÓN DE COLORES PARA GESTIÓN DE USUARIOS */
+
+.container .card {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+}
+
+.container .card h2,
+.container .card h3 {
+    color: var(--text-main);
+}
+
+.container .card label {
+    color: var(--text-label);
+}
