@@ -205,7 +205,7 @@ td {
 ================================== */
 
 .tarjeta-gestion {
-    background: #1e293b;
+    background: var(--bg-card);
     border: 1px solid rgba(148, 163, 184, 0.12);
     border-radius: 20px;
 
@@ -240,4 +240,10 @@ td {
 
 .container .card label {
     color: var(--text-label);
+}
+
+@media (prefers-color-scheme: light) {
+    .contador-usuarios {
+        color: #6d28d9;
+    }
 }
